@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <title>CVGenix - Premium Resume Builder</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Roboto:wght@300;400;500;700&family=Merriweather:wght@300;400;700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Icons (Remix Icon) -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- html2pdf Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="ri-article-line"></i> CVGenix
+        </div>
+        <div class="nav-actions">
+            <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+                <i class="ri-moon-line"></i>
+            </button>
+            <button class="btn btn-primary" id="downloadBtn">
+                <i class="ri-download-2-line"></i> Download PDF
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-container">
+        <!-- Editor Left Pane -->
+        <section class="editor-section">
+            <h1 class="editor-main-title">Build Your Resume</h1>
+            <p class="editor-subtitle">Fill in the details below to generate your professional CV.</p>
+            <form id="resumeForm">
+                <!-- Appearance & Design -->
+                <div class="form-group slide-in">
+                    <h2 class="section-title"><i class="ri-palette-line"></i> Appearance & Layout</h2>
+                    <div class="input-grid">
+                        <div class="input-field">
+                            <label>Accent Color</label>
+                            <input type="color" id="designAccent" value="#2563eb" style="height: 48px; padding: 2px; cursor: pointer;">
+                        </div>
+                        <div class="input-field">
+                            <label>Base Font Size (<span id="fontSizeDisplay">15</span>px)</label>
+                            <input type="range" id="designFontSize" min="12" max="18" value="15" step="0.5" style="margin-top: 10px;">
+                        </div>
+                        <div class="input-field">
+                            <label>Body Font</label>
+                            <select id="designBodyFont">
+                                <option value="'Inter', sans-serif">Inter</option>
+                                <option value="'Roboto', sans-serif">Roboto</option>
+                                <option value="'Merriweather', serif">Merriweather</option>
+                                <option value="'Lora', serif">Lora</option>
+                            </select>
+                        </div>
+                        <div class="input-field">
+                            <label>Heading Weight</label>
+                            <select id="designNameWeight">
+                                <option value="400">Normal</option>
+                                <option value="600">Semi Bold</option>
+                                <option value="700" selected>Bold</option>
+                                <option value="800">Extra Bold</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Details -->
+                <div class="form-group slide-in">
+                    <h2 class="section-title"><i class="ri-user-line"></i> Personal Details</h2>
+                    <div class="input-grid">
+                        <div class="input-field" style="grid-column: span 2;">
+                            <label>Profile Photo</label>
+                            <input type="file" id="profilePhoto" accept="image/*">
+                        </div>
+                        <div class="input-field">
+                            <label>Full Name</label>
+                            <input type="text" id="fullName" placeholder="John Doe">
+                        </div>
+                        <div class="input-field">
+                            <label>Professional Title</label>
+                            <input type="text" id="jobTitle" placeholder="e.g. Software Engineer">
+                        </div>
+                        <div class="input-field">
+                            <label>Email</label>
+                            <input type="email" id="email" placeholder="john@example.com">
+                        </div>
+                        <div class="input-field">
+                            <label>Phone</label>
+                            <input type="tel" id="phone" placeholder="+1 234 567 8900">
+                        </div>
+                        <div class="input-field">
+                            <label>Address</label>
+                            <input type="text" id="address" placeholder="New York, NY">
+                        </div>
+                        <div class="input-field">
+                            <label>Website / LinkedIn</label>
+                            <input type="url" id="website" placeholder="linkedin.com/in/johndoe">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Professional Summary -->
+                <div class="form-group slide-in">
+                    <h2 class="section-title"><i class="ri-file-text-line"></i> Professional Summary</h2>
+                    <textarea id="summary" placeholder="A brief summary of your professional background and career goals..." rows="4"></textarea>
+                </div>
+
+                <!-- Experience -->
+                <div class="form-group slide-in">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="ri-briefcase-line"></i> Experience</h2>
+                        <button type="button" class="btn btn-icon btn-add" id="addExperience"><i class="ri-add-line"></i> Add Entry</button>
+                    </div>
+                    <div id="experienceList" class="dynamic-list"></div>
+                </div>
+
+                <!-- Education -->
+                <div class="form-group slide-in">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="ri-graduation-cap-line"></i> Education</h2>
+                        <button type="button" class="btn btn-icon btn-add" id="addEducation"><i class="ri-add-line"></i> Add Entry</button>
+                    </div>
+                    <div id="educationList" class="dynamic-list"></div>
+                </div>
+
+                <!-- Projects -->
+                <div class="form-group slide-in">
+                    <div class="section-header">
+                        <h2 class="section-title"><i class="ri-code-s-slash-line"></i> Projects</h2>
+                        <button type="button" class="btn btn-icon btn-add" id="addProject"><i class="ri-add-line"></i> Add Entry</button>
+                    </div>
+                    <div id="projectList" class="dynamic-list"></div>
+                </div>
+
+                <!-- Skills -->
+                <div class="form-group slide-in" style="margin-bottom: 4rem;">
+                    <h2 class="section-title"><i class="ri-lightbulb-line"></i> Skills</h2>
+                    <input type="text" id="skills" placeholder="HTML, CSS, JavaScript, React (Comma separated)">
+                    <small class="helper-text" style="display:block; margin-top:5px; color:#6b7280; font-size:0.8rem;">Separate skills with a comma</small>
+                </div>
+            </form>
+        </section>
+
+        <!-- Preview Right Pane -->
+        <section class="preview-section">
+            <div class="resume-wrapper">
+                <div class="resume-page" id="resumePreview">
+                    <div class="resume-header">
+                        <div class="resume-header-top" style="display:flex; align-items:center; justify-content:center; gap: 1.5rem; margin-bottom: 1rem;">
+                            <img id="previewPhoto" src="" alt="Profile" style="display:none; width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--resume-accent);">
+                            <div style="text-align: left;">
+                                <h1 class="resume-name" id="previewName" style="margin-bottom: 0.2rem; text-align: left;">John Doe</h1>
+                                <h2 class="resume-title" id="previewTitle" style="margin-bottom: 0; text-align: left;">Software Engineer</h2>
+                            </div>
+                        </div>
+                        <div class="resume-contact">
+                            <span id="previewEmail"><i class="ri-mail-fill"></i> john@example.com</span>
+                            <span id="previewPhone"><i class="ri-phone-fill"></i> +1 234 567 8900</span>
+                            <span id="previewAddress"><i class="ri-map-pin-fill"></i> New York, NY</span>
+                            <span id="previewWebsite"><i class="ri-links-fill"></i> linkedin.com/in/johndoe</span>
+                        </div>
+                    </div>
+
+                    <div class="resume-body">
+                        <!-- Summary Section -->
+                        <div class="resume-section" id="previewSummarySection">
+                            <h3 class="resume-section-title">Professional Summary</h3>
+                            <p class="resume-summary" id="previewSummary">Results-oriented software engineer with experience in building scalable web applications and enhancing user interfaces.</p>
+                        </div>
+
+                        <!-- Experience Section -->
+                        <div class="resume-section" id="previewExperienceSection" style="display: none;">
+                            <h3 class="resume-section-title">Experience</h3>
+                            <div class="resume-items" id="previewExperienceList">
+                                <!-- Dynamic Experience Items -->
+                            </div>
+                        </div>
+
+                        <!-- Education Section -->
+                        <div class="resume-section" id="previewEducationSection" style="display: none;">
+                            <h3 class="resume-section-title">Education</h3>
+                            <div class="resume-items" id="previewEducationList">
+                                <!-- Dynamic Education Items -->
+                            </div>
+                        </div>
+
+                        <!-- Projects Section -->
+                        <div class="resume-section" id="previewProjectSection" style="display: none;">
+                            <h3 class="resume-section-title">Projects</h3>
+                            <div class="resume-items" id="previewProjectList">
+                                <!-- Dynamic Project Items -->
+                            </div>
+                        </div>
+
+                        <!-- Skills Section -->
+                        <div class="resume-section" id="previewSkillSection" style="display: none;">
+                            <h3 class="resume-section-title">Skills</h3>
+                            <div class="resume-skills" id="previewSkills">
+                                <!-- Dynamic Skills Tags -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
